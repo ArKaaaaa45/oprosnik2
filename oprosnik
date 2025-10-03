@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хэллоуинский Опросик 👻</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            box-shadow: 0 0 50px rgba(255, 107, 107, 0.3);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pumpkin {
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            font-size: 4rem;
+            transform: rotate(45deg);
+            opacity: 0.3;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pumpkin:hover {
+            opacity: 0.6;
+            transform: rotate(45deg) scale(1.1);
+        }
+
+        .bat {
+            position: absolute;
+            bottom: -20px;
+            left: -20px;
+            font-size: 3rem;
+            opacity: 0.3;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .bat:hover {
+            opacity: 0.6;
+            transform: scale(1.1);
+        }
+
+        h1 {
+            color: #FF6B6B;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+
+        .subtitle {
+            color: #a0b3c9;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .stars-container {
+            margin: 30px 0;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .star {
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #444;
+            filter: grayscale(1);
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+            filter: grayscale(0);
+        }
+
+        .star.selected {
+            color: gold;
+            filter: grayscale(0);
+            text-shadow: 0 0 20px gold;
+        }
+
+        .warning-message {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #FF6B6B;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #FF6B6B;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .success-message {
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid #4ECDC4;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #4ECDC4;
+            display: none;
+        }
+
+        .perfect-message {
+            background: rgba(255, 215, 0, 0.2);
+            border: 1px solid gold;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            color: gold;
+            display: none;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.6);
+        }
+
+        .submit-btn:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .retry-btn {
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .retry-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.6);
+        }
+
+        .ghost {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .rating-text {
+            color: #a0b3c9;
+            margin: 15px 0;
+            font-size: 1.1rem;
+            min-height: 24px;
+        }
+
+        /* Скрытая админ-панель */
+        #adminPanel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid #FF6B6B;
+            border-radius: 15px;
+            padding: 30px;
+            z-index: 1000;
+            box-shadow: 0 0 50px rgba(255, 107, 107, 0.5);
+            min-width: 300px;
+        }
+
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+        }
+
+        /* Всплывающая картинка от тыквы */
+        .pumpkin-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1001;
+            animation: popupAppear 0.5s ease;
+        }
+
+        .pumpkin-popup img {
+            max-width: 400px;
+            max-height: 400px;
+            border-radius: 15px;
+            border: 3px solid #FF6B6B;
+            box-shadow: 0 0 50px rgba(255, 107, 107, 0.8);
+        }
+
+        @keyframes popupAppear {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            70% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* Статистика */
+        .stats-container {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Тыква с секретом -->
+        <div class="pumpkin" onclick="showPumpkinPopup()" title="Нажми меня!">🎃</div>
+        
+        <!-- Летучая мышь - секретный элемент для админа -->
+        <div class="bat" onclick="toggleAdminPanel()" title="Только для избранных...">🦇</div>
+        
+        <h1 class="floating">Хэллоуинский Опросик 👻</h1>
+        <p class="subtitle">Оцените нашу жутко классную работу!</p>
+
+        <div class="stars-container">
+            <p>На сколько звёзд наш сайт напугал вас своим великолепием?</p>
+            <div class="stars" id="stars">
+                <!-- 10 звёзд будут добавлены через JavaScript -->
+            </div>
+            <div class="rating-text" id="ratingText">Выберите оценку от 1 до 10 звёзд...</div>
+        </div>
+
+        <div class="warning-message" id="warningMessage">
+            <div class="ghost">👻</div>
+            <h3>Нельзя оценивать нас так низко!</h3>
+            <p>Мы достойны как минимум 9 звёзд! Попробуйте еще раз!</p>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <div class="ghost">🎃</div>
+            <h3>Спасибо за оценку!</h3>
+            <p>Хорошо, но мы знаем, что можем лучше! В следующий раз ставьте 10! 😉</p>
+        </div>
+
+        <div class="perfect-message" id="perfectMessage">
+            <div class="ghost">✨</div>
+            <h3>Великолепно!</h3>
+            <p>Мы знали, что достойны не меньше 10 звёзд! Спасибо за справедливую оценку! 🎉</p>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" disabled>Отправить оценку</button>
+        <button class="retry-btn" id="retryBtn">Оценить еще раз</button>
+    </div>
+
+    <!-- Всплывающая картинка от тыквы -->
+    <div class="pumpkin-popup" id="pumpkinPopup" onclick="closePumpkinPopup()">
+        <img src="gif.gif" alt="Секретная гифка">
+    </div>
+
+    <!-- Скрытая админ-панель -->
+    <div class="admin-overlay" id="adminOverlay" onclick="closeAdminPanel()"></div>
+    <div id="adminPanel">
+        <h3 style="color: #FF6B6B; margin-bottom: 20px; text-align: center;">👑 Секретная панель админа</h3>
+        
+        <div style="margin-bottom: 20px;">
+            <input type="password" id="adminCode" placeholder="Введите код доступа" 
+                   style="padding: 10px; border: none; border-radius: 8px; width: 100%; text-align: center; font-size: 1rem; margin-bottom: 15px;">
+            
+            <button onclick="showStatistics()" 
+                    style="background: #FF6B6B; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 1rem; width: 100%; margin-bottom: 10px;">
+                📊 Показать статистику
+            </button>
+            
+            <button onclick="resetVotes()" 
+                    style="background: #4ECDC4; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 1rem; width: 100%;">
+                🗑️ Сбросить голоса
+            </button>
+        </div>
+        
+        <!-- Контейнер для статистики -->
+        <div id="statisticsContainer" class="stats-container" style="display: none;">
+            <h4 style="color: #4ECDC4; margin-bottom: 15px;">📈 Статистика голосования:</h4>
+            <div class="stat-item" id="statTotal">Всего голосов: 0</div>
+            <div class="stat-item" id="statAverage">Средняя оценка: 0</div>
+            <div class="stat-item" id="stat10stars">10 звёзд: 0 голосов</div>
+            <div class="stat-item" id="stat9stars">9 звёзд: 0 голосов</div>
+            <div class="stat-item" id="statLow">Низкие оценки: 0 голосов</div>
+        </div>
+        
+        <button onclick="closeAdminPanel()" 
+                style="background: transparent; color: #a0b3c9; border: 1px solid #a0b3c9; padding: 8px 15px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 15px;">
+            Закрыть
+        </button>
+    </div>
+
+    <script>
+        // Инициализация звёзд
+        const starsContainer = document.getElementById('stars');
+        const ratingText = document.getElementById('ratingText');
+        const submitBtn = document.getElementById('submitBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const warningMessage = document.getElementById('warningMessage');
+        const successMessage = document.getElementById('successMessage');
+        const perfectMessage = document.getElementById('perfectMessage');
+
+        let selectedRating = 0;
+        let canVoteAgain = false;
+
+        // Создаём 10 звёзд
+        for (let i = 1; i <= 10; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.innerHTML = '⭐';
+            star.dataset.rating = i;
+            
+            star.addEventListener('click', () => selectRating(i));
+            star.addEventListener('mouseover', () => highlightStars(i));
+            star.addEventListener('mouseout', resetStars);
+            
+            starsContainer.appendChild(star);
+        }
+
+        function highlightStars(rating) {
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.style.color = 'gold';
+                    star.style.textShadow = '0 0 10px gold';
+                    star.style.filter = 'grayscale(0)';
+                }
+            });
+        }
+
+        function resetStars() {
+            if (selectedRating === 0 || canVoteAgain) {
+                const stars = document.querySelectorAll('.star');
+                stars.forEach((star, index) => {
+                    if (index >= selectedRating) {
+                        star.style.color = '#444';
+                        star.style.textShadow = 'none';
+                        star.style.filter = 'grayscale(1)';
+                    }
+                });
+            }
+        }
+
+        function selectRating(rating) {
+            if (canVoteAgain) {
+                // Сбрасываем предыдущее голосование
+                resetVoting();
+                canVoteAgain = false;
+            }
+
+            selectedRating = rating;
+            const stars = document.querySelectorAll('.star');
+            
+            // Сбрасываем все звёзды
+            stars.forEach(star => {
+                star.classList.remove('selected');
+                star.style.color = '#444';
+                star.style.filter = 'grayscale(1)';
+            });
+            
+            // Выделяем выбранные звёзды
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('selected');
+                    star.style.color = 'gold';
+                    star.style.filter = 'grayscale(0)';
+                }
+            });
+
+            ratingText.textContent = `Вы выбрали: ${rating} звёзд`;
+            ratingText.style.color = '#4ECDC4';
+            
+            submitBtn.disabled = false;
+        }
+
+        function resetVoting() {
+            selectedRating = 0;
+            const stars = document.querySelectorAll('.star');
+            stars.forEach(star => {
+                star.classList.remove('selected');
+                star.style.color = '#444';
+                star.style.filter = 'grayscale(1)';
+            });
+            
+            ratingText.textContent = 'Выберите оценку от 1 до 10 звёзд...';
+            ratingText.style.color = '#a0b3c9';
+            
+            submitBtn.disabled = true;
+            warningMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            perfectMessage.style.display = 'none';
+            retryBtn.style.display = 'none';
+            submitBtn.style.display = 'block';
+        }
+
+        // Обработка отправки
+        submitBtn.addEventListener('click', function() {
+            if (selectedRating < 9) {
+                // Меньше 9 звёзд - показываем предупреждение и кнопку "Оценить еще раз"
+                warningMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+                perfectMessage.style.display = 'none';
+                retryBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+                canVoteAgain = true;
+                
+                saveVote(selectedRating);
+                
+            } else if (selectedRating === 9) {
+                // Ровно 9 звёзд - только сообщение, без кнопки переголосования
+                warningMessage.style.display = 'none';
+                successMessage.style.display = 'block';
+                perfectMessage.style.display = 'none';
+                retryBtn.style.display = 'none';
+                submitBtn.style.display = 'none';
+                
+                saveVote(selectedRating);
+                
+            } else if (selectedRating === 10) {
+                // 10 звёзд - только сообщение, без кнопки переголосования
+                warningMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+                perfectMessage.style.display = 'block';
+                retryBtn.style.display = 'none';
+                submitBtn.style.display = 'none';
+                
+                saveVote(selectedRating);
+            }
+        });
+
+        // Кнопка "Оценить еще раз" (только для оценок < 9)
+        retryBtn.addEventListener('click', function() {
+            resetVoting();
+            canVoteAgain = false;
+        });
+
+        // Сохранение голоса в localStorage
+        function saveVote(rating) {
+            const results = JSON.parse(localStorage.getItem('halloweenRatings')) || {9: 0, 10: 0, low: 0};
+            
+            if (rating >= 9) {
+                results[rating] = (results[rating] || 0) + 1;
+            } else {
+                // Сохраняем низкие оценки отдельно
+                results.low = (results.low || 0) + 1;
+            }
+            
+            localStorage.setItem('halloweenRatings', JSON.stringify(results));
+        }
+
+        // Всплывающая картинка от тыквы
+        function showPumpkinPopup() {
+            document.getElementById('pumpkinPopup').style.display = 'block';
+        }
+
+        function closePumpkinPopup() {
+            document.getElementById('pumpkinPopup').style.display = 'none';
+        }
+
+        // Секретная админ-панель
+        function toggleAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'block';
+            document.getElementById('adminOverlay').style.display = 'block';
+            // Скрываем статистику при открытии
+            document.getElementById('statisticsContainer').style.display = 'none';
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminOverlay').style.display = 'none';
+            document.getElementById('adminCode').value = '';
+        }
+
+        // Показать статистику
+        function showStatistics() {
+            const codes = ['halloween', 'admin', '2024', 'password'];
+            const enteredCode = document.getElementById('adminCode').value.trim().toLowerCase();
+            
+            if (codes.includes(enteredCode)) {
+                const results = JSON.parse(localStorage.getItem('halloweenRatings')) || {9: 0, 10: 0, low: 0};
+                const totalVotes = results[9] + results[10] + results.low;
+                const average = totalVotes > 0 ? ((results[9] * 9 + results[10] * 10) / (results[9] + results[10])).toFixed(1) : 0;
+                
+                // Обновляем статистику
+                document.getElementById('statTotal').textContent = `Всего голосов: ${totalVotes}`;
+                document.getElementById('statAverage').textContent = `Средняя оценка: ${average}`;
+                document.getElementById('stat10stars').textContent = `10 звёзд: ${results[10]} голосов`;
+                document.getElementById('stat9stars').textContent = `9 звёзд: ${results[9]} голосов`;
+                document.getElementById('statLow').textContent = `Низкие оценки: ${results.low} голосов`;
+                
+                // Показываем статистику
+                document.getElementById('statisticsContainer').style.display = 'block';
+                
+            } else {
+                alert('❌ Неверный код доступа!');
+            }
+        }
+
+        function resetVotes() {
+            const codes = ['halloween', 'admin', '2024', 'password'];
+            const enteredCode = document.getElementById('adminCode').value.trim().toLowerCase();
+            
+            if (codes.includes(enteredCode)) {
+                if (confirm('⚠️ Вы точно хотите сбросить ВСЕ результаты голосования?')) {
+                    localStorage.setItem('halloweenRatings', JSON.stringify({9: 0, 10: 0, low: 0}));
+                    alert('✅ Все голоса сброшены!');
+                    // Обновляем статистику если она открыта
+                    if (document.getElementById('statisticsContainer').style.display === 'block') {
+                        showStatistics();
+                    }
+                }
+            } else {
+                alert('❌ Требуется код доступа для этой операции!');
+            }
+        }
+
+        // Закрытие по ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAdminPanel();
+                closePumpkinPopup();
+            }
+        });
+
+        // Закрытие попапа по клику вне картинки
+        document.getElementById('pumpkinPopup').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePumpkinPopup();
+            }
+        });
+    </script>
+</body>
+</html>
